@@ -1,0 +1,58 @@
+name: Publish Quickblog
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Install Emacs and dependencies
+        env:
+          QUICKBLOG_REPO: 'DarkBuffalo/org-quickblog'
+          THTML_REPO: 'DarkBuffalo/org-thtml'
+          THEMES_REPO: 'DarkBuffalo/quickblog-themes'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y emacs-nox git
+          mkdir -p "$RUNNER_TEMP/quickblog-deps"
+          git clone --depth 1 "https://github.com/$QUICKBLOG_REPO.git" "$RUNNER_TEMP/quickblog-deps/quickblog"
+          git clone --depth 1 "https://github.com/$THTML_REPO.git" "$RUNNER_TEMP/quickblog-deps/org-thtml"
+          git clone --depth 1 "https://github.com/$THEMES_REPO.git" "$RUNNER_TEMP/quickblog-deps/themes"
+      - name: Build site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: emacs --batch -Q -l .github/build.el
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/quickblog-site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

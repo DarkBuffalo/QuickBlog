@@ -1,0 +1,8 @@
+#+TITLE: org-quickblog
+#+DESCRIPTION: Créer son blog facilement avec des fichier org.
+#+options: toc:nil num:nil
+
+* Bonjour 👋
+
+Bienvenue sur mon blog.
+J’y partage mes articles sur Emacs, le Lisp et les outils numériques.
