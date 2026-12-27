@@ -16,7 +16,7 @@ jobs:
       contents: read
       pages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
