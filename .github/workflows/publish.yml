@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Configure Pages
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Install Emacs and dependencies
         env:
           QUICKBLOG_REPO: 'DarkBuffalo/org-quickblog'
